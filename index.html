@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mary Kay Hub - Consultora Mara</title>
-    <!-- Google Fonts & Chart.js -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -18,12 +17,12 @@
             --success: #2ECC71;
             --pending: #E67E22;
             --danger: #E74C3C;
+            --delivery-blue: #3498DB;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
         body { background-color: var(--gray-bg); color: var(--text-dark); }
 
-        /* --- LOGIN --- */
         #login-screen {
             display: flex; justify-content: center; align-items: center; min-height: 100vh;
             background: linear-gradient(135deg, var(--mk-pink-light) 0%, var(--mk-pink-soft) 100%);
@@ -33,36 +32,29 @@
             width: 100%; max-width: 400px; text-align: center; border-top: 5px solid var(--mk-pink-dark);
         }
 
-        /* --- DASHBOARD PRINCIPAL --- */
         #main-dashboard { display: none; }
-        
         header {
             background: white; border-bottom: 1px solid var(--border-color); padding: 15px 30px;
             display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
         }
         header h2 { font-family: 'Playfair Display', serif; color: var(--mk-pink-dark); }
 
-        /* MENU POR ABAS */
         .nav-tabs {
             display: flex; background: white; border-bottom: 1px solid var(--border-color);
-            overflow-x: auto; white-space: nowrap; padding: 0 20px;
+            overflow-x: auto; padding: 0 20px;
         }
         .tab-btn {
             padding: 15px 20px; border: none; background: none; font-weight: 600; cursor: pointer;
-            color: #666; border-bottom: 3px solid transparent; transition: 0.3s;
+            color: #666; border-bottom: 3px solid transparent; transition: 0.3s; white-space: nowrap;
         }
         .tab-btn.active { color: var(--mk-pink-dark); border-bottom-color: var(--mk-pink-dark); }
 
         .tab-content { display: none; padding: 20px; max-width: 1300px; margin: 0 auto; }
         .tab-content.active { display: block; }
 
-        /* GRIDS E CARDS */
         .grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media (min-width: 900px) { .grid-2 { grid-template-columns: 350px 1fr; } }
+        @media (min-width: 900px) { .grid-2 { grid-template-columns: 380px 1fr; } }
         
-        .grid-plots { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media (min-width: 768px) { .grid-plots { grid-template-columns: 1fr 1fr; } }
-
         .card { background: white; border-radius: 12px; padding: 25px; border: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 20px; }
         .card h3 { font-family: 'Playfair Display', serif; margin-bottom: 15px; color: var(--mk-pink-dark); border-bottom: 1px solid var(--mk-pink-soft); padding-bottom: 5px;}
 
@@ -74,470 +66,23 @@
             width: 100%; padding: 12px; background: var(--mk-pink-dark); color: white;
             border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: 0.3s;
         }
-        .btn-mk:hover { background: #C10062; }
 
-        /* SEÇÃO DE ALERTAS */
-        .alert-box { padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; font-weight: 500;}
-        .alert-predict { background-color: #EBF5FB; border-left: 5px solid #2980B9; color: #2471A3; }
-        .alert-stock { background-color: #FEF5E7; border-left: 5px solid var(--pending); color: #B9770E; }
-        .alert-expiry { background-color: #FADBD8; border-left: 5px solid var(--danger); color: #78281F; }
+        .alert-box { padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; border-left: 5px solid; font-weight: 500;}
+        .alert-delivery { background: #E8F6FE; border-color: var(--delivery-blue); color: #2980B9; }
+        .alert-stock { background: #FEF5E7; border-color: var(--pending); color: #B9770E; }
 
-        /* LISTAS */
         .item-row {
             background: white; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);
             margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
         }
-        .border-pago { border-left: 6px solid var(--success); }
-        .border-pendente { border-left: 6px solid var(--pending); }
 
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase;}
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; text-transform: uppercase; }
         .badge.pago { background: #E8F8F5; color: var(--success); }
         .badge.pendente { background: #FEF5E7; color: var(--pending); }
-        .badge.danger { background: #FADBD8; color: var(--danger); }
-
-        .sync-box { display: flex; gap: 10px; margin-top: 15px; }
-        .btn-sync { flex: 1; padding: 10px; background: #fff; border: 1px solid var(--mk-pink-dark); color: var(--mk-pink-dark); font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.8rem;}
-        .btn-sync:hover { background: var(--mk-pink-soft); }
-
-        #file-input { display: none; }
-        .actions-btn { padding: 4px 8px; font-size: 0.7rem; cursor: pointer; margin-left: 5px; border-radius: 4px; border: 1px solid #ddd; background: #fff;}
+        .badge.entregue { background: #EBF5FB; color: var(--delivery-blue); }
+        .badge.nao-entregue { background: #FADBD8; color: var(--danger); }
     </style>
 </head>
 <body>
-
-    <!-- TELA DE LOGIN -->
-    <div id="login-screen">
-        <div class="login-card">
-            <h1 style="font-family:'Playfair Display'; color:var(--mk-pink-dark)">Mary Kay Hub</h1>
-            <p style="margin-bottom:20px; font-size:0.9rem">Área Administrativa Mara</p>
-            <input type="password" id="pass" placeholder="Senha de Acesso" style="margin-bottom:15px; text-align:center;">
-            <button class="btn-mk" onclick="login()">Entrar</button>
-            <p id="err" style="color:red; display:none; margin-top:10px; font-size:0.8rem">Senha incorreta</p>
-        </div>
-    </div>
-
-    <!-- DASHBOARD -->
-    <div id="main-dashboard">
-        <header>
-            <h2>Mary Kay | Hub Mara</h2>
-            <button onclick="location.reload()" style="padding: 5px 15px; cursor:pointer; border-radius:5px; border:1px solid #ddd; background:#fff; font-weight:600;">Sair</button>
-        </header>
-
-        <!-- MENU DE ABAS -->
-        <div class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('vendas-tab')">Vendas & Clientes</button>
-            <button class="tab-btn" onclick="switchTab('estoque-tab')">Estoque & Validade</button>
-            <button class="tab-btn" onclick="switchTab('inteligencia-tab')">Alertas & Inteligência</button>
-            <button class="tab-btn" onclick="switchTab('relatorios-tab'); renderCharts();">Gráficos & Desempenho</button>
-        </div>
-
-        <!-- ABA 1: VENDAS -->
-        <div id="vendas-tab" class="tab-content active">
-            <div class="grid-2">
-                <div class="card">
-                    <h3>Registrar Venda</h3>
-                    <form onsubmit="addVenda(event)">
-                        <div class="form-group"><label>Nome da Cliente</label><input type="text" id="v-cliente" required></div>
-                        <div class="form-group"><label>Produto vendido</label><input type="text" id="v-produto" required placeholder="Ex: Base Timewise 3D W130"></div>
-                        <div class="form-group"><label>Valor cobrado (R$)</label><input type="number" id="v-valor" step="0.01" required></div>
-                        <div class="form-group"><label>Data da Venda</label><input type="date" id="v-data" required></div>
-                        <div class="form-group">
-                            <label>Status Financeiro</label>
-                            <select id="v-status">
-                                <option value="pendente">Pendente / Cobrar</option>
-                                <option value="pago">Pago</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn-mk">Salvar Venda</button>
-                    </form>
-
-                    <div class="card" style="margin-top:20px; padding:15px; border-style:dashed;">
-                        <h4 style="font-size:0.85rem; text-transform:uppercase; margin-bottom:10px; color:#555;">Sincronização Inteligente</h4>
-                        <div class="sync-box">
-                            <button class="btn-sync" onclick="exportarDados()">⬆ Exportar</button>
-                            <button class="btn-sync" onclick="document.getElementById('file-input').click()">⬇ Mesclar</button>
-                        </div>
-                        <input type="file" id="file-input" accept=".json" onchange="importarDados(event)">
-                    </div>
-                </div>
-                <div class="card">
-                    <h3>Histórico Geral de Vendas</h3>
-                    <input type="text" id="search-vendas" placeholder="🔍 Buscar por cliente ou produto..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
-                    <div id="lista-vendas"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ABA 2: ESTOQUE -->
-        <div id="estoque-tab" class="tab-content">
-            <div class="grid-2">
-                <div class="card">
-                    <h3>Adicionar ao Estoque</h3>
-                    <form onsubmit="addEstoque(event)">
-                        <div class="form-group"><label>Nome do Item</label><input type="text" id="e-produto" required placeholder="Ex: Base Timewise 3D W130"></div>
-                        <div class="form-group"><label>Quantidade</label><input type="number" id="e-qtd" required min="0"></div>
-                        <div class="form-group"><label>Data de Validade</label><input type="date" id="e-validade" required></div>
-                        <button type="submit" class="btn-mk">Cadastrar no Estoque</button>
-                    </form>
-                </div>
-                <div class="card">
-                    <h3>Meus Itens em Estoque</h3>
-                    <input type="text" id="search-estoque" placeholder="🔍 Buscar no estoque..." oninput="renderEstoque()" style="margin-bottom:15px; padding:12px;">
-                    <div id="lista-estoque"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ABA 3: INTELIGÊNCIA -->
-        <div id="inteligencia-tab" class="tab-content">
-            <div class="card">
-                <h3>Previsões e Alertas Automáticos</h3>
-                <p style="font-size:0.9rem; color:#666; margin-bottom:20px;">Abaixo estão os alertas gerados com base nas validades do estoque e na frequência com que suas clientes consomem os produtos.</p>
-                <div id="container-alertas"></div>
-            </div>
-        </div>
-
-        <!-- ABA 4: GRÁFICOS -->
-        <div id="relatorios-tab" class="tab-content">
-            <div class="grid-plots">
-                <div class="card">
-                    <h3>Produtos Mais Vendidos (Qtd)</h3>
-                    <canvas id="chartProdutos"></canvas>
-                </div>
-                <div class="card">
-                    <h3>Melhores Clientes (Faturamento)</h3>
-                    <canvas id="chartClientes"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Bancos de Dados locais unificados
-        let database = JSON.parse(localStorage.getItem('mk_db_v2') || '{"vendas":[], "estoque":[]}');
-
-        function save() { localStorage.setItem('mk_db_v2', JSON.stringify(database)); }
-
-        function login() {
-            if(document.getElementById('pass').value === '1409') {
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('main-dashboard').style.display = 'block';
-                init();
-            } else { document.getElementById('err').style.display = 'block'; }
-        }
-
-        function init() {
-            document.getElementById('v-data').valueAsDate = new Date();
-            document.getElementById('e-validade').valueAsDate = new Date();
-            renderVendas();
-            renderEstoque();
-            renderAlertas();
-        }
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            event.target.classList.add('active');
-            if(tabId === 'inteligencia-tab') renderAlertas();
-        }
-
-        // --- SISTEMA DE VENDAS ---
-        function addVenda(e) {
-            e.preventDefault();
-            const novaVenda = {
-                id: 'V_' + Date.now() + Math.random().toString(36).substr(2, 4),
-                cliente: document.getElementById('v-cliente').value.trim(),
-                produto: document.getElementById('v-produto').value.trim(),
-                valor: parseFloat(document.getElementById('v-valor').value).toFixed(2),
-                data: document.getElementById('v-data').value,
-                status: document.getElementById('v-status').value
-            };
-            database.vendas.unshift(novaVenda);
-            
-            // Abater do estoque de forma inteligente se o item existir
-            const itemEstoque = database.estoque.find(x => x.produto.toLowerCase() === novaVenda.produto.toLowerCase());
-            if(itemEstoque && itemEstoque.qtd > 0) {
-                itemEstoque.qtd--;
-            }
-
-            save(); e.target.reset(); init();
-        }
-
-        function toggleVenda(id) {
-            const index = database.vendas.findIndex(x => x.id === id);
-            if(index !== -1) {
-                database.vendas[index].status = database.vendas[index].status === 'pago' ? 'pendente' : 'pago';
-                save(); renderVendas();
-            }
-        }
-
-        function delVenda(id) {
-            if(confirm('Remover esta venda do histórico?')) {
-                database.vendas = database.vendas.filter(x => x.id !== id);
-                save(); renderVendas();
-            }
-        }
-
-        function renderVendas() {
-            const termo = document.getElementById('search-vendas').value.toLowerCase();
-            const f = database.vendas.filter(x => x.cliente.toLowerCase().includes(termo) || x.produto.toLowerCase().includes(termo));
-            
-            document.getElementById('lista-vendas').innerHTML = f.map(x => `
-                <div class="item-row border-${x.status}">
-                    <div>
-                        <b>${x.cliente}</b><br>
-                        <span style="font-size:0.9rem; color:#555">${x.produto} — R$ ${x.valor.replace('.',',')}</span><br>
-                        <small style="color:#999">${x.data.split('-').reverse().join('/')}</small>
-                    </div>
-                    <div style="text-align:right">
-                        <span class="badge ${x.status}">${x.status}</span><br>
-                        <div style="margin-top:8px;">
-                            <button class="actions-btn" onclick="toggleVenda('${x.id}')">Status</button>
-                            <button class="actions-btn" style="color:red" onclick="delVenda('${x.id}')">X</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('') || '<p style="color:#999; text-align:center;">Nenhuma venda encontrada.</p>';
-        }
-
-        // --- GESTÃO DE ESTOQUE ---
-        function addEstoque(e) {
-            e.preventDefault();
-            const novoItem = {
-                id: 'E_' + Date.now() + Math.random().toString(36).substr(2, 4),
-                produto: document.getElementById('e-produto').value.trim(),
-                qtd: parseInt(document.getElementById('e-qtd').value),
-                validade: document.getElementById('e-validade').value
-            };
-            database.estoque.push(novoItem);
-            save(); e.target.reset(); init();
-        }
-
-        function alterarQtd(id, delta) {
-            const index = database.estoque.findIndex(x => x.id === id);
-            if(index !== -1) {
-                database.estoque[index].qtd = Math.max(0, database.estoque[index].qtd + delta);
-                save(); renderEstoque();
-            }
-        }
-
-        function delEstoque(id) {
-            if(confirm('Remover este item do estoque?')) {
-                database.estoque = database.estoque.filter(x => x.id !== id);
-                save(); renderEstoque();
-            }
-        }
-
-        function renderEstoque() {
-            const termo = document.getElementById('search-estoque').value.toLowerCase();
-            const f = database.estoque.filter(x => x.produto.toLowerCase().includes(termo));
-            
-            document.getElementById('lista-estoque').innerHTML = f.map(x => {
-                const hoje = new Date();
-                const dataVal = new Date(x.validade);
-                const diffDias = Math.ceil((dataVal - hoje) / (1000 * 60 * 60 * 24));
-                let statusValidade = `<small style="color:#2ecc71">Validade: ${x.validade.split('-').reverse().join('/')}</small>`;
-                
-                if(diffDias < 0) statusValidade = `<span class="badge danger">VENCIDO (${Math.abs(diffDias)} dias)</span>`;
-                else if(diffDias <= 30) statusValidade = `<span class="badge danger">Vence em ${diffDias} dias!</span>`;
-
-                return `
-                    <div class="item-row" style="border-left: 5px solid #bdc3c7">
-                        <div>
-                            <b>${x.produto}</b><br>
-                            Quant: <b>${x.qtd} un</b><br>
-                            ${statusValidade}
-                        </div>
-                        <div>
-                            <button class="actions-btn" onclick="alterarQtd('${x.id}', 1)">+</button>
-                            <button class="actions-btn" onclick="alterarQtd('${x.id}', -1)">-</button>
-                            <button class="actions-btn" style="color:red" onclick="delEstoque('${x.id}')">X</button>
-                        </div>
-                    </div>
-                `;
-            }).join('') || '<p style="color:#999; text-align:center;">Estoque vazio.</p>';
-        }
-
-        // --- INTELIGÊNCIA PREDITIVA E ALERTAS ---
-        function renderAlertas() {
-            const container = document.getElementById('container-alertas');
-            container.innerHTML = '';
-            let alertas = [];
-
-            // 1. Alertas de Validade Curta (menos de 30 dias)
-            const hoje = new Date();
-            database.estoque.forEach(item => {
-                const dataVal = new Date(item.validade);
-                const diffDias = Math.ceil((dataVal - hoje) / (1000 * 60 * 60 * 24));
-                if(item.qtd > 0 && diffDias <= 30) {
-                    alertas.push(`<div class="alert-box alert-expiry">⚠️ <b>Validade:</b> O produto "${item.produto}" vence em ${diffDias <= 0 ? 'Já Venceu' : diffDias + ' dias'} (${item.qtd} un em estoque).</div>`);
-                }
-            });
-
-            // 2. Alertas de Estoque Baixo (2 unidades ou menos)
-            database.estoque.forEach(item => {
-                if(item.qtd <= 2 && item.qtd > 0) {
-                    alertas.push(`<div class="alert-box alert-stock">📉 <b>Estoque Baixo:</b> "${item.produto}" restam apenas ${item.qtd} unidades. Sugerimos reposição.</div>`);
-                }
-            });
-
-            // 3. Inteligência de Recompra Preditiva das Clientes
-            const comprasPorCliente = {};
-            database.vendas.forEach(v => {
-                const chave = `${v.cliente.toLowerCase()}|||${v.produto.toLowerCase()}`;
-                if(!comprasPorCliente[chave]) comprasPorCliente[chave] = [];
-                comprasPorCliente[chave].push(new Date(v.data));
-            });
-
-            Object.keys(comprasPorCliente).forEach(chave => {
-                const datas = comprasPorCliente[chave].sort((a,b) => a - b);
-                if(datas.length >= 2) {
-                    let totalDias = 0;
-                    for(let i = 1; i < datas.length; i++) {
-                        totalDias += Math.ceil((datas[i] - datas[i-1]) / (1000 * 60 * 60 * 24));
-                    }
-                    const mediaDiasRecompra = Math.round(totalDias / (datas.length - 1));
-                    const ultimaCompra = datas[datas.length - 1];
-                    const dataPrevistaProximaCompra = new Date(ultimaCompra);
-                    dataPrevistaProximaCompra.setDate(dataPrevistaProximaCompra.getDate() + mediaDiasRecompra);
-                    
-                    const diasParaAcabar = Math.ceil((dataPrevistaProximaCompra - hoje) / (1000 * 60 * 60 * 24));
-                    const [clienteNome, produtoNome] = chave.split('|||');
-
-                    if(diasParaAcabar <= 15 && diasParaAcabar >= -15) {
-                        const nomeFormatadoCliente = database.vendas.find(x => x.cliente.toLowerCase() === clienteNome).cliente;
-                        const nomeFormatadoProduto = database.vendas.find(x => x.produto.toLowerCase() === produtoNome).produto;
-                        
-                        if(diasParaAcabar < 0) {
-                            alertas.push(`<div class="alert-box alert-predict">🔮 <b>Oportunidade de Venda:</b> O produto "${nomeFormatadoProduto}" da cliente <b>${nomeFormatadoCliente}</b> acabou há aproximadamente ${Math.abs(diasParaAcabar)} dias (Ciclo estimado de ${mediaDiasRecompra} dias). Que tal mandar uma mensagem?</div>`);
-                        } else {
-                            alertas.push(`<div class="alert-box alert-predict">🔮 <b>Previsão de Consumo:</b> O produto "${nomeFormatadoProduto}" da cliente <b>${nomeFormatadoCliente}</b> deve acabar em torno de ${diasParaAcabar} dias.</div>`);
-                        }
-                    }
-                }
-            });
-
-            container.innerHTML = alertas.join('') || '<p style="color:#2ecc71; font-weight:600; text-align:center; padding:20px;">✓ Tudo sob controle! Nenhum alerta crítico para a Mara no momento.</p>';
-        }
-
-        // --- RELATÓRIOS VISUAIS (GRÁFICOS) ---
-        let chart1 = null, chart2 = null;
-        function renderCharts() {
-            // Destruir gráficos anteriores para evitar sobreposição
-            if(chart1) chart1.destroy();
-            if(chart2) chart2.destroy();
-
-            // Cálculos para Gráfico 1: Itens Mais Vendidos
-            const produtosContagem = {};
-            database.vendas.forEach(v => {
-                produtosContagem[v.produto] = (produtosContagem[v.produto] || 0) + 1;
-            });
-            const topProdutos = Object.entries(produtosContagem).sort((a,b) => b[1] - a[1]).slice(0, 5);
-
-            // Cálculos para Gráfico 2: Faturamento por Cliente
-            const faturamentoCliente = {};
-            database.vendas.forEach(v => {
-                faturamentoCliente[v.cliente] = (faturamentoCliente[v.cliente] || 0) + parseFloat(v.valor);
-            });
-            const topClientes = Object.entries(faturamentoCliente).sort((a,b) => b[1] - a[1]).slice(0, 5);
-
-            // Renderizar Grafico 1
-            chart1 = new Chart(document.getElementById('chartProdutos'), {
-                type: 'bar',
-                data: {
-                    labels: topProdutos.map(x => x[0]),
-                    datasets: [{ label: 'Unidades Vendidas', data: topProdutos.map(x => x[1]), backgroundColor: '#E20074' }]
-                },
-                options: { responsive: true }
-            });
-
-            // Renderizar Grafico 2
-            chart2 = new Chart(document.getElementById('chartClientes'), {
-                type: 'pie',
-                data: {
-                    labels: topClientes.map(x => x[0]),
-                    datasets: [{ data: topClientes.map(x => x[1].toFixed(2)), backgroundColor: ['#FFB7D5', '#E20074', '#34495E', '#2ECC71', '#F1C40F'] }]
-                },
-                options: { responsive: true }
-            });
-        }
-
-        // --- SMART SYNC (MESCLAGEM SEM EXCLUSÃO) ---
-        function exportarDados() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(database));
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", "backup_inteligente_mara.json");
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-        }
-
-        function importarDados(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    let importedData = JSON.parse(e.target.result);
-                    
-                    // Suporte caso o arquivo seja uma lista simples de vendas (do código anterior)
-                    if(Array.isArray(importedData)) {
-                        importedData = { vendas: importedData, estoque: [] };
-                    }
-
-                    // --- ALGORITMO DE MESCLAGEM INTELIGENTE ---
-                    let novasVendasCont = 0;
-                    let novosItensEstoqueCont = 0;
-
-                    if(importedData.vendas && Array.isArray(importedData.vendas)) {
-                        importedData.vendas.forEach(iv => {
-                            // Verifica se a venda já existe com base em propriedades idênticas ou no ID
-                            const existe = database.vendas.some(dv => dv.id === iv.id || (dv.cliente === iv.c && dv.produto === iv.p && dv.data === iv.d));
-                            if(!existe) {
-                                // Mapeia campos se vier do formato legado compacto (c, p, v, d, s)
-                                database.vendas.push({
-                                    id: iv.id || 'V_' + Date.now() + Math.random().toString(36).substr(2, 4),
-                                    cliente: iv.cliente || iv.c,
-                                    produto: iv.produto || iv.p,
-                                    valor: iv.valor || iv.v,
-                                    data: iv.data || iv.d,
-                                    status: iv.status || iv.s
-                                });
-                                novasVendasCont++;
-                            }
-                        });
-                        // Reordenar por data decrescente
-                        database.vendas.sort((a,b) => new Date(b.data) - new Date(a.data));
-                    }
-
-                    if(importedData.estoque && Array.isArray(importedData.estoque)) {
-                        importedData.estoque.forEach(ie => {
-                            const existe = database.estoque.some(de => de.id === ie.id || (de.produto.toLowerCase() === ie.produto.toLowerCase() && de.validade === ie.validade));
-                            if(!existe) {
-                                database.estoque.push(ie);
-                                novosItensEstoqueCont++;
-                            } else {
-                                // Se o item com mesma validade existe, junta as quantidades de forma inteligente
-                                const idx = database.estoque.findIndex(de => de.produto.toLowerCase() === ie.produto.toLowerCase() && de.validade === ie.validade);
-                                if(idx !== -1 && database.estoque[idx].id !== ie.id) {
-                                     database.estoque[idx].qtd += ie.qtd;
-                                }
-                            }
-                        });
-                    }
-
-                    save();
-                    init();
-                    alert(`Sincronização Concluída!\nForam adicionados: ${novasVendasCont} novas vendas e ${novosItensEstoqueCont} novos lotes de produtos sem apagar seus dados existentes neste aparelho.`);
-                } catch (err) { 
-                    alert("Erro ao ler o arquivo de backup. Verifique se escolheu o arquivo correto."); 
-                    console.error(err);
-                }
-            };
-            reader.readAsText(file);
-        }
-    </script>
-</body>
+    </body>
 </html>

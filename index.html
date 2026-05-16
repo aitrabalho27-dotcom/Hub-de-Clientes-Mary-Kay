@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mary Kay Hub - Consultora Mara</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mk-pink-dark: #E20074;
+            --mk-pink-light: #FFB7D5;
+            --mk-pink-soft: #FFF0F5;
+            --text-dark: #2B2B2B;
+            --gray-bg: #F9F9F9;
+            --border-color: #E0E0E0;
+            --success: #2ECC71;
+            --pending: #E67E22;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--gray-bg); color: var(--text-dark); }
+
+        /* --- LOGIN --- */
+        #login-screen {
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            background: linear-gradient(135deg, var(--mk-pink-light) 0%, var(--mk-pink-soft) 100%);
+        }
+        .login-card {
+            background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%; max-width: 400px; text-align: center; border-top: 5px solid var(--mk-pink-dark);
+        }
+
+        /* --- DASHBOARD --- */
+        #main-dashboard { display: none; }
+        header {
+            background: white; border-bottom: 1px solid var(--border-color); padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header h2 { font-family: 'Playfair Display', serif; color: var(--mk-pink-dark); }
+
+        .container {
+            max-width: 1200px; margin: 20px auto; padding: 0 20px;
+            display: grid; grid-template-columns: 1fr; gap: 20px;
+        }
+        @media (min-width: 900px) { .container { grid-template-columns: 350px 1fr; } }
+
+        .card { background: white; border-radius: 12px; padding: 20px; border: 1px solid var(--border-color); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card h3 { font-family: 'Playfair Display', serif; margin-bottom: 15px; color: var(--mk-pink-dark); border-bottom: 1px solid var(--mk-pink-soft); padding-bottom: 5px;}
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; text-transform: uppercase; }
+        input, select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: #fafafa; }
+
+        .btn-mk {
+            width: 100%; padding: 12px; background: var(--mk-pink-dark); color: white;
+            border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: 0.3s;
+        }
+        .btn-mk:hover { background: #C10062; }
+
+        /* --- SEÇÃO DE SINCRONIZAÇÃO --- */
+        .sync-section {
+            margin-top: 20px; padding-top: 15px; border-top: 2px dashed var(--mk-pink-light);
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .btn-sync {
+            padding: 10px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--mk-pink-dark);
+            background: white; color: var(--mk-pink-dark); cursor: pointer; font-weight: 600;
+        }
+        .btn-sync:hover { background: var(--mk-pink-soft); }
+
+        /* --- LISTA DE VENDAS --- */
+        .venda-item {
+            background: white; margin-bottom: 10px; padding: 15px; border-radius: 8px;
+            border: 1px solid var(--border-color); border-left: 6px solid #ccc;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .venda-item.pago { border-left-color: var(--success); }
+        .venda-item.pendente { border-left-color: var(--pending); }
+        
+        .venda-info b { font-size: 1.1rem; color: #333; }
+        .venda-info p { font-size: 0.9rem; color: #666; margin: 2px 0; }
+        
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; display: inline-block; }
+        .badge.pago { background: #E8F8F5; color: var(--success); }
+        .badge.pendente { background: #FEF5E7; color: var(--pending); }
+        
+        .actions button { 
+            padding: 4px 8px; margin-left: 5px; cursor: pointer; font-size: 0.7rem; border-radius: 4px; border: 1px solid #ddd; background: #fff;
+        }
+        #file-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h1 style="font-family:'Playfair Display'; color:var(--mk-pink-dark)">Mary Kay Hub</h1>
+            <p style="margin-bottom:20px; font-size:0.9rem">Área Exclusiva da Consultora Mara</p>
+            <input type="password" id="pass" placeholder="Senha de Acesso" style="margin-bottom:15px; text-align:center;">
+            <button class="btn-mk" onclick="login()">Entrar</button>
+            <p id="err" style="color:red; display:none; margin-top:10px; font-size:0.8rem">Senha 1409 incorreta</p>
+        </div>
+    </div>
+
+    <div id="main-dashboard">
+        <header>
+            <h2>Mary Kay | Mara</h2>
+            <button onclick="location.reload()" style="padding: 5px 12px; cursor:pointer; border-radius:5px; border:1px solid #ddd;">Sair</button>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h3>Nova Venda</h3>
+                <form onsubmit="addVenda(event)">
+                    <div class="form-group"><label>Nome da Cliente</label><input type="text" id="c" required></div>
+                    <div class="form-group"><label>O que ela comprou?</label><input type="text" id="p" required placeholder="Ex: Base W130"></div>
+                    <div class="form-group"><label>Valor (R$)</label><input type="number" id="v" step="0.01" required></div>
+                    <div class="form-group"><label>Data</label><input type="date" id="d" required></div>
+                    <div class="form-group">
+                        <label>Pagamento</label>
+                        <select id="s">
+                            <option value="pendente">Pendente / Cobrar</option>
+                            <option value="pago">Já pagou</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-mk">Registrar Agora</button>
+                </form>
+
+                <div class="sync-section">
+                    <p style="font-size: 0.75rem; color: #888; text-align: center;">Mudar de dispositivo?</p>
+                    <button class="btn-sync" onclick="exportarDados()">⬆ Exportar Backup para Arquivo</button>
+                    <button class="btn-sync" onclick="document.getElementById('file-input').click()">⬇ Importar Backup salvo</button>
+                    <input type="file" id="file-input" accept=".json" onchange="importarDados(event)">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Histórico de Clientes</h3>
+                <input type="text" id="search" placeholder="🔍 Buscar cliente ou produto..." oninput="render()" style="margin-bottom:15px; padding:12px;">
+                <div id="lista"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Carrega os dados ou inicia lista vazia
+        let vendas = JSON.parse(localStorage.getItem('mk_data') || '[]');
+
+        function login() {
+            if(document.getElementById('pass').value === '1409') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-dashboard').style.display = 'block';
+                render();
+            } else { document.getElementById('err').style.display = 'block'; }
+        }
+
+        function addVenda(e) {
+            e.preventDefault();
+            const novaVenda = {
+                id: Date.now(),
+                c: document.getElementById('c').value,
+                p: document.getElementById('p').value,
+                v: document.getElementById('v').value,
+                d: document.getElementById('d').value,
+                s: document.getElementById('s').value
+            };
+            vendas.unshift(novaVenda);
+            save();
+            e.target.reset();
+            render();
+        }
+
+        function save() { localStorage.setItem('mk_data', JSON.stringify(vendas)); }
+
+        function toggle(id) {
+            const index = vendas.findIndex(x => x.id === id);
+            vendas[index].s = vendas[index].s === 'pago' ? 'pendente' : 'pago';
+            save(); render();
+        }
+
+        function del(id) {
+            if(confirm('Deseja excluir este registro da Mara?')) {
+                vendas = vendas.filter(x => x.id !== id);
+                save(); render();
+            }
+        }
+
+        function render() {
+            const termo = document.getElementById('search').value.toLowerCase();
+            const filtradas = vendas.filter(x => x.c.toLowerCase().includes(termo) || x.p.toLowerCase().includes(termo));
+            
+            document.getElementById('lista').innerHTML = filtradas.map(x => `
+                <div class="venda-item ${x.s}">
+                    <div class="venda-info">
+                        <b>${x.c}</b><br>
+                        <p>${x.p} • R$ ${x.v.replace('.',',')}</p>
+                        <small>${x.d.split('-').reverse().join('/')}</small>
+                    </div>
+                    <div style="text-align:right">
+                        <span class="badge ${x.s}">${x.s === 'pago' ? 'PAGO' : 'PENDENTE'}</span>
+                        <div class="actions" style="margin-top:10px">
+                            <button onclick="toggle(${x.id})">Mudar Status</button>
+                            <button style="color:red" onclick="del(${x.id})">Excluir</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('') || '<p style="text-align:center; color:#999; margin-top:20px;">Nenhum registro encontrado.</p>';
+        }
+
+        // --- SISTEMA DE IMPORTAÇÃO E EXPORTAÇÃO ---
+        function exportarDados() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(vendas));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "backup_vendas_marykay.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importarDados(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (confirm("Isso irá substituir os dados deste aparelho pelos do arquivo de backup. Confirmar?")) {
+                        vendas = json;
+                        save();
+                        render();
+                        alert("Dados sincronizados com sucesso!");
+                    }
+                } catch (err) { alert("Erro: Arquivo inválido."); }
+            };
+            reader.readAsText(file);
+        }
+
+        // Data padrão de hoje no form
+        document.getElementById('d').valueAsDate = new Date();
+    </script>
+</body>
+</html>

@@ -18,6 +18,7 @@
             --pending: #E67E22;
             --danger: #E74C3C;
             --delivery-blue: #3498DB;
+            --whatsapp-green: #25D366;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
@@ -92,6 +93,13 @@
         .btn-sync { flex: 1; padding: 10px; background: #fff; border: 1px solid var(--mk-pink-dark); color: var(--mk-pink-dark); font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.8rem;}
 
         .actions-btn { padding: 4px 8px; font-size: 0.7rem; cursor: pointer; border-radius: 4px; border: 1px solid #ddd; background: #fff;}
+        
+        .whatsapp-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: var(--whatsapp-green); color: white;
+            padding: 4px 10px; border-radius: 50px; text-decoration: none;
+            font-size: 0.75rem; font-weight: 600; margin-top: 5px;
+        }
         canvas { max-height: 300px; }
     </style>
 </head>
@@ -114,10 +122,10 @@
         </header>
 
         <div class="nav-tabs">
-            <button id="btn-vendas" class="tab-btn active" onclick="switchTab('vendas-tab')">🛍️ Vendas & Entregas</button>
-            <button id="btn-estoque" class="tab-btn" onclick="switchTab('estoque-tab')">📦 Estoque</button>
-            <button id="btn-inteligencia" class="tab-btn" onclick="switchTab('inteligencia-tab')">💡 Inteligência</button>
-            <button id="btn-relatorios" class="tab-btn" onclick="switchTab('relatorios-tab')">📊 Relatórios</button>
+            <button class="tab-btn active" onclick="switchTab('vendas-tab')">🛍️ Vendas & Entregas</button>
+            <button class="tab-btn" onclick="switchTab('estoque-tab')">📦 Estoque</button>
+            <button class="tab-btn" onclick="switchTab('inteligencia-tab')">💡 Inteligência</button>
+            <button class="tab-btn" onclick="switchTab('relatorios-tab')">📊 Relatórios</button>
         </div>
 
         <div id="vendas-tab" class="tab-content active">
@@ -126,6 +134,7 @@
                     <h3>Registrar Pedido</h3>
                     <form onsubmit="addVenda(event)">
                         <div class="form-group"><label>Nome da Cliente</label><input type="text" id="v-cliente" required></div>
+                        <div class="form-group"><label>WhatsApp (com DDD)</label><input type="tel" id="v-tel" placeholder="Ex: 47999990000"></div>
                         <div class="form-group"><label>Produto</label><input type="text" id="v-produto" required></div>
                         <div class="form-group"><label>Valor (R$)</label><input type="number" id="v-valor" step="0.01" required></div>
                         <div class="form-group"><label>Data</label><input type="date" id="v-data" required></div>
@@ -134,11 +143,8 @@
                             <select id="v-status-pag"><option value="pendente">Pendente</option><option value="pago">Pago</option></select>
                         </div>
                         <div class="form-group">
-                            <label>Status de Entrega</label>
-                            <select id="v-status-ent">
-                                <option value="nao-entregue">Encomenda (Pendente)</option>
-                                <option value="entregue">Pronta Entrega (Entregue)</option>
-                            </select>
+                            <label>Entrega</label>
+                            <select id="v-status-ent"><option value="nao-entregue">Encomenda</option><option value="entregue">Já Entregue</option></select>
                         </div>
                         <button type="submit" class="btn-mk">Salvar Pedido</button>
                     </form>
@@ -150,7 +156,7 @@
                 </div>
                 <div class="card">
                     <h3>Histórico</h3>
-                    <input type="text" id="search-vendas" placeholder="🔍 Buscar..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
+                    <input type="text" id="search-vendas" placeholder="🔍 Buscar cliente ou produto..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
                     <div id="lista-vendas"></div>
                 </div>
             </div>
@@ -164,7 +170,7 @@
                         <div class="form-group"><label>Produto</label><input type="text" id="e-produto" required></div>
                         <div class="form-group"><label>Quantidade</label><input type="number" id="e-qtd" required min="1"></div>
                         <div class="form-group"><label>Validade</label><input type="date" id="e-validade" required></div>
-                        <button type="submit" class="btn-mk">Adicionar</button>
+                        <button type="submit" class="btn-mk">Adicionar ao Estoque</button>
                     </form>
                 </div>
                 <div class="card">
@@ -183,18 +189,18 @@
 
         <div id="relatorios-tab" class="tab-content">
             <div class="grid-2">
-                <div class="card"><h3>Produtos</h3><canvas id="chartProdutos"></canvas></div>
-                <div class="card"><h3>Faturamento</h3><canvas id="chartClientes"></canvas></div>
+                <div class="card"><h3>Vendas</h3><canvas id="chartProdutos"></canvas></div>
+                <div class="card"><h3>Clientes</h3><canvas id="chartClientes"></canvas></div>
             </div>
         </div>
     </div>
 
     <script>
-        let db = JSON.parse(localStorage.getItem('mk_db_mara_vFinal_v2') || '{"vendas":[], "estoque":[]}');
-        let chartProd = null;
-        let chartCli = null;
+        // Banco de Dados Estabilizado
+        let db = JSON.parse(localStorage.getItem('mk_db_mara_vWhatsApp') || '{"vendas":[], "estoque":[]}');
+        let chartProd = null, chartCli = null;
 
-        function save() { localStorage.setItem('mk_db_mara_vFinal_v2', JSON.stringify(db)); }
+        function save() { localStorage.setItem('mk_db_mara_vWhatsApp', JSON.stringify(db)); }
 
         function login() {
             if(document.getElementById('pass').value === '1409') {
@@ -224,6 +230,7 @@
             const v = {
                 id: Date.now(),
                 cliente: document.getElementById('v-cliente').value,
+                tel: document.getElementById('v-tel').value.replace(/\D/g,''), // Limpa caracteres extras
                 produto: document.getElementById('v-produto').value,
                 valor: document.getElementById('v-valor').value,
                 data: document.getElementById('v-data').value,
@@ -251,7 +258,7 @@
         }
 
         function delVenda(id) {
-            if(confirm('Excluir venda?')) {
+            if(confirm('Excluir este pedido?')) {
                 db.vendas = db.vendas.filter(x => x.id !== id);
                 save(); renderVendas(); renderCharts();
             }
@@ -262,11 +269,15 @@
             const f = db.vendas.filter(x => x.cliente.toLowerCase().includes(t) || x.produto.toLowerCase().includes(t));
             document.getElementById('lista-vendas').innerHTML = f.map(x => `
                 <div class="item-row" style="border-left: 5px solid ${x.ent === 'entregue' ? 'var(--delivery-blue)' : 'var(--danger)'}">
-                    <div><b>${x.cliente}</b><br><small>${x.produto} — R$ ${x.valor}</small></div>
+                    <div>
+                        <b>${x.cliente}</b><br>
+                        ${x.tel ? `<a href="https://wa.me/55${x.tel}" target="_blank" class="whatsapp-btn">🟢 WhatsApp</a>` : ''}
+                        <div style="margin-top:5px;"><small>${x.produto} — R$ ${x.valor}</small></div>
+                    </div>
                     <div class="status-indicators">
                         <span class="badge ${x.pag}" onclick="togglePag(${x.id})">${x.pag === 'pago' ? '💰 Pago' : '💸 Cobrar'}</span>
                         <span class="badge ${x.ent}" onclick="toggleEnt(${x.id})">${x.ent === 'entregue' ? '✅ Entregue' : '🚚 Pendente'}</span>
-                        <button class="actions-btn" onclick="delVenda(${x.id})" style="margin-top:5px; color:red">Excluir</button>
+                        <button class="actions-btn" onclick="delVenda(${x.id})" style="color:red; margin-top:3px">Excluir</button>
                     </div>
                 </div>
             `).join('');
@@ -285,7 +296,7 @@
         }
 
         function delEstoque(id) {
-            if(confirm('Remover este item do estoque?')) {
+            if(confirm('Excluir do estoque?')) {
                 db.estoque = db.estoque.filter(x => x.id !== id);
                 save(); renderEstoque();
             }
@@ -319,19 +330,14 @@
             container.innerHTML = alertas.join('') || '<p style="text-align:center; color:#2ecc71; padding:20px;">✓ Tudo em dia!</p>';
         }
 
-        // GRÁFICOS (AUTO-UPDATE)
+        // GRÁFICOS
         function renderCharts() {
-            const ctx1 = document.getElementById('chartProdutos').getContext('2d');
-            const ctx2 = document.getElementById('chartClientes').getContext('2d');
-            
-            if(chartProd) chartProd.destroy();
-            if(chartCli) chartCli.destroy();
-
-            const pMap = {}; db.vendas.forEach(v => pMap[v.produto] = (pMap[v.produto] || 0) + 1);
-            chartProd = new Chart(ctx1, { type: 'bar', data: { labels: Object.keys(pMap), datasets: [{ label: 'Qtd Vendas', data: Object.values(pMap), backgroundColor: '#E20074' }] } });
-
-            const cMap = {}; db.vendas.forEach(v => cMap[v.cliente] = (cMap[v.cliente] || 0) + parseFloat(v.valor));
-            chartCli = new Chart(ctx2, { type: 'pie', data: { labels: Object.keys(cMap), datasets: [{ data: Object.values(cMap), backgroundColor: ['#FFB7D5', '#E20074', '#3498DB', '#2ECC71'] }] } });
+            const ctx1 = document.getElementById('chartProdutos').getContext('2d'), ctx2 = document.getElementById('chartClientes').getContext('2d');
+            if(chartProd) chartProd.destroy(); if(chartCli) chartCli.destroy();
+            const pM = {}; db.vendas.forEach(v => pM[v.produto] = (pM[v.produto] || 0) + 1);
+            chartProd = new Chart(ctx1, { type: 'bar', data: { labels: Object.keys(pM), datasets: [{ label: 'Qtd', data: Object.values(pM), backgroundColor: '#E20074' }] } });
+            const cM = {}; db.vendas.forEach(v => cM[v.cliente] = (cM[v.cliente] || 0) + parseFloat(v.valor));
+            chartCli = new Chart(ctx2, { type: 'pie', data: { labels: Object.keys(cM), datasets: [{ data: Object.values(cM), backgroundColor: ['#FFB7D5', '#E20074', '#3498DB', '#2ECC71'] }] } });
         }
 
         function exportarDados() {
@@ -341,7 +347,7 @@
 
         function importarDados(e) {
             const reader = new FileReader();
-            reader.onload = (ev) => { db = JSON.parse(ev.target.result); save(); init(); alert('Sincronizado!'); };
+            reader.onload = (ev) => { db = JSON.parse(ev.target.result); save(); init(); alert('Dados Sincronizados!'); };
             reader.readAsText(e.target.files[0]);
         }
     </script>

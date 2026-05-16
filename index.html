@@ -33,16 +33,14 @@
             width: 100%; max-width: 400px; text-align: center; border-top: 5px solid var(--mk-pink-dark);
         }
 
-        /* --- DASHBOARD PRINCIPAL --- */
+        /* --- DASHBOARD --- */
         #main-dashboard { display: none; }
-        
         header {
             background: white; border-bottom: 1px solid var(--border-color); padding: 15px 30px;
             display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
         }
         header h2 { font-family: 'Playfair Display', serif; color: var(--mk-pink-dark); }
 
-        /* MENU POR ABAS */
         .nav-tabs {
             display: flex; background: white; border-bottom: 1px solid var(--border-color);
             overflow-x: auto; white-space: nowrap; padding: 0 20px;
@@ -56,7 +54,6 @@
         .tab-content { display: none; padding: 20px; max-width: 1300px; margin: 0 auto; }
         .tab-content.active { display: block; }
 
-        /* GRIDS E CARDS */
         .grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
         @media (min-width: 900px) { .grid-2 { grid-template-columns: 380px 1fr; } }
         
@@ -71,9 +68,8 @@
             width: 100%; padding: 12px; background: var(--mk-pink-dark); color: white;
             border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: 0.3s;
         }
-        .btn-mk:hover { background: #C10062; }
 
-        /* SEÇÃO DE ALERTAS */
+        /* ALERTAS */
         .alert-box { padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; font-weight: 500; border-left: 5px solid; }
         .alert-delivery { background-color: #E8F6FE; border-color: var(--delivery-blue); color: #2980B9; }
         .alert-stock { background-color: #FEF5E7; border-color: var(--pending); color: #B9770E; }
@@ -96,6 +92,7 @@
         .btn-sync { flex: 1; padding: 10px; background: #fff; border: 1px solid var(--mk-pink-dark); color: var(--mk-pink-dark); font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.8rem;}
 
         .actions-btn { padding: 4px 8px; font-size: 0.7rem; cursor: pointer; border-radius: 4px; border: 1px solid #ddd; background: #fff;}
+        canvas { max-height: 300px; }
     </style>
 </head>
 <body>
@@ -117,10 +114,10 @@
         </header>
 
         <div class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('vendas-tab')">🛍️ Vendas & Entregas</button>
-            <button class="tab-btn" onclick="switchTab('estoque-tab')">📦 Estoque</button>
-            <button class="tab-btn" onclick="switchTab('inteligencia-tab')">💡 Inteligência</button>
-            <button class="tab-btn" onclick="switchTab('relatorios-tab'); renderCharts();">📊 Relatórios</button>
+            <button id="btn-vendas" class="tab-btn active" onclick="switchTab('vendas-tab')">🛍️ Vendas & Entregas</button>
+            <button id="btn-estoque" class="tab-btn" onclick="switchTab('estoque-tab')">📦 Estoque</button>
+            <button id="btn-inteligencia" class="tab-btn" onclick="switchTab('inteligencia-tab')">💡 Inteligência</button>
+            <button id="btn-relatorios" class="tab-btn" onclick="switchTab('relatorios-tab')">📊 Relatórios</button>
         </div>
 
         <div id="vendas-tab" class="tab-content active">
@@ -133,32 +130,27 @@
                         <div class="form-group"><label>Valor (R$)</label><input type="number" id="v-valor" step="0.01" required></div>
                         <div class="form-group"><label>Data</label><input type="date" id="v-data" required></div>
                         <div class="form-group">
-                            <label>Status de Pagamento</label>
-                            <select id="v-status-pag">
-                                <option value="pendente">Pendente de Recebimento</option>
-                                <option value="pago">Já Pago</option>
-                            </select>
+                            <label>Pagamento</label>
+                            <select id="v-status-pag"><option value="pendente">Pendente</option><option value="pago">Pago</option></select>
                         </div>
                         <div class="form-group">
                             <label>Status de Entrega</label>
                             <select id="v-status-ent">
-                                <option value="nao-entregue">Encomenda (Pendente Entrega)</option>
-                                <option value="entregue">Pronta Entrega (Já Entregue)</option>
+                                <option value="nao-entregue">Encomenda (Pendente)</option>
+                                <option value="entregue">Pronta Entrega (Entregue)</option>
                             </select>
                         </div>
                         <button type="submit" class="btn-mk">Salvar Pedido</button>
                     </form>
-
                     <div class="sync-box">
                         <button class="btn-sync" onclick="exportarDados()">⬆ Backup</button>
                         <button class="btn-sync" onclick="document.getElementById('file-input').click()">⬇ Restaurar</button>
                     </div>
                     <input type="file" id="file-input" style="display:none" accept=".json" onchange="importarDados(event)">
                 </div>
-
                 <div class="card">
-                    <h3>Histórico de Pedidos</h3>
-                    <input type="text" id="search-vendas" placeholder="🔍 Buscar cliente ou produto..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
+                    <h3>Histórico</h3>
+                    <input type="text" id="search-vendas" placeholder="🔍 Buscar..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
                     <div id="lista-vendas"></div>
                 </div>
             </div>
@@ -172,7 +164,7 @@
                         <div class="form-group"><label>Produto</label><input type="text" id="e-produto" required></div>
                         <div class="form-group"><label>Quantidade</label><input type="number" id="e-qtd" required min="1"></div>
                         <div class="form-group"><label>Validade</label><input type="date" id="e-validade" required></div>
-                        <button type="submit" class="btn-mk">Adicionar ao Estoque</button>
+                        <button type="submit" class="btn-mk">Adicionar</button>
                     </form>
                 </div>
                 <div class="card">
@@ -185,24 +177,24 @@
         <div id="inteligencia-tab" class="tab-content">
             <div class="card">
                 <h3>Central de Alertas Mara</h3>
-                <p style="font-size:0.9rem; color:#666; margin-bottom:15px;">Ações prioritárias baseadas em pendências de entrega, pagamentos e validades.</p>
                 <div id="container-alertas"></div>
             </div>
         </div>
 
         <div id="relatorios-tab" class="tab-content">
             <div class="grid-2">
-                <div class="card"><h3>Produtos Mais Vendidos</h3><canvas id="chartProdutos"></canvas></div>
-                <div class="card"><h3>Faturamento por Cliente</h3><canvas id="chartClientes"></canvas></div>
+                <div class="card"><h3>Produtos</h3><canvas id="chartProdutos"></canvas></div>
+                <div class="card"><h3>Faturamento</h3><canvas id="chartClientes"></canvas></div>
             </div>
         </div>
     </div>
 
     <script>
-        // Banco de Dados Local
-        let db = JSON.parse(localStorage.getItem('mk_db_mara_vFinal') || '{"vendas":[], "estoque":[]}');
+        let db = JSON.parse(localStorage.getItem('mk_db_mara_vFinal_v2') || '{"vendas":[], "estoque":[]}');
+        let chartProd = null;
+        let chartCli = null;
 
-        function save() { localStorage.setItem('mk_db_mara_vFinal', JSON.stringify(db)); }
+        function save() { localStorage.setItem('mk_db_mara_vFinal_v2', JSON.stringify(db)); }
 
         function login() {
             if(document.getElementById('pass').value === '1409') {
@@ -214,18 +206,19 @@
 
         function init() {
             document.getElementById('v-data').valueAsDate = new Date();
-            renderVendas(); renderEstoque(); renderAlertas();
+            renderVendas(); renderEstoque(); renderAlertas(); renderCharts();
         }
 
         function switchTab(id) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            event.target.classList.add('active');
+            document.querySelector(`[onclick="switchTab('${id}')"]`).classList.add('active');
+            if(id === 'relatorios-tab' || id === 'vendas-tab') renderCharts();
             if(id === 'inteligencia-tab') renderAlertas();
         }
 
-        // --- FUNÇÕES DE VENDAS ---
+        // VENDAS
         function addVenda(e) {
             e.preventDefault();
             const v = {
@@ -238,56 +231,48 @@
                 ent: document.getElementById('v-status-ent').value
             };
             db.vendas.unshift(v);
-            
-            // Abate do estoque se for pronta entrega
             if(v.ent === 'entregue') {
                 const item = db.estoque.find(x => x.produto.toLowerCase() === v.produto.toLowerCase());
                 if(item && item.qtd > 0) item.qtd--;
             }
-
             save(); e.target.reset(); init();
         }
 
         function togglePag(id) {
             const v = db.vendas.find(x => x.id === id);
             v.pag = v.pag === 'pago' ? 'pendente' : 'pago';
-            save(); renderVendas();
+            save(); renderVendas(); renderCharts();
         }
 
         function toggleEnt(id) {
             const v = db.vendas.find(x => x.id === id);
             v.ent = v.ent === 'entregue' ? 'nao-entregue' : 'entregue';
-            save(); renderVendas();
+            save(); renderVendas(); renderCharts();
         }
 
         function delVenda(id) {
-            if(confirm('Deseja excluir este registro de venda?')) {
+            if(confirm('Excluir venda?')) {
                 db.vendas = db.vendas.filter(x => x.id !== id);
-                save(); renderVendas();
+                save(); renderVendas(); renderCharts();
             }
         }
 
         function renderVendas() {
             const t = document.getElementById('search-vendas').value.toLowerCase();
             const f = db.vendas.filter(x => x.cliente.toLowerCase().includes(t) || x.produto.toLowerCase().includes(t));
-            
             document.getElementById('lista-vendas').innerHTML = f.map(x => `
                 <div class="item-row" style="border-left: 5px solid ${x.ent === 'entregue' ? 'var(--delivery-blue)' : 'var(--danger)'}">
-                    <div>
-                        <b>${x.cliente}</b><br>
-                        <small>${x.produto} — R$ ${x.valor}</small><br>
-                        <small style="color:#999">${x.data.split('-').reverse().join('/')}</small>
-                    </div>
+                    <div><b>${x.cliente}</b><br><small>${x.produto} — R$ ${x.valor}</small></div>
                     <div class="status-indicators">
                         <span class="badge ${x.pag}" onclick="togglePag(${x.id})">${x.pag === 'pago' ? '💰 Pago' : '💸 Cobrar'}</span>
                         <span class="badge ${x.ent}" onclick="toggleEnt(${x.id})">${x.ent === 'entregue' ? '✅ Entregue' : '🚚 Pendente'}</span>
                         <button class="actions-btn" onclick="delVenda(${x.id})" style="margin-top:5px; color:red">Excluir</button>
                     </div>
                 </div>
-            `).join('') || '<p style="text-align:center; color:#999; padding:20px;">Nenhum pedido encontrado.</p>';
+            `).join('');
         }
 
-        // --- FUNÇÕES DE ESTOQUE ---
+        // ESTOQUE
         function addEstoque(e) {
             e.preventDefault();
             db.estoque.push({
@@ -299,99 +284,65 @@
             save(); e.target.reset(); renderEstoque();
         }
 
+        function delEstoque(id) {
+            if(confirm('Remover este item do estoque?')) {
+                db.estoque = db.estoque.filter(x => x.id !== id);
+                save(); renderEstoque();
+            }
+        }
+
         function renderEstoque() {
             document.getElementById('lista-estoque').innerHTML = db.estoque.map(x => `
                 <div class="item-row">
-                    <div><b>${x.produto}</b><br><small>Vence: ${x.validade.split('-').reverse().join('/')}</small></div>
-                    <div style="font-weight:bold; color:var(--mk-pink-dark); font-size:1.2rem;">${x.qtd}</div>
+                    <div><b>${x.produto}</b><br><small>Val: ${x.validade.split('-').reverse().join('/')}</small></div>
+                    <div style="text-align:right">
+                        <div style="font-weight:bold; color:var(--mk-pink-dark)">${x.qtd} un</div>
+                        <button class="actions-btn" onclick="delEstoque(${x.id})" style="color:red; margin-top:5px">Excluir</button>
+                    </div>
                 </div>
-            `).join('') || '<p style="text-align:center; color:#999; padding:20px;">Estoque vazio.</p>';
+            `).join('');
         }
 
-        // --- LÓGICA DE INTELIGÊNCIA E ALERTAS ---
+        // ALERTAS
         function renderAlertas() {
             const container = document.getElementById('container-alertas');
             let alertas = [];
-
-            // 1. Pedidos Pendentes de Entrega (Encomendas)
             db.vendas.forEach(v => {
-                if(v.ent === 'nao-entregue') {
-                    alertas.push(`<div class="alert-box alert-delivery">🚚 <b>Entrega Pendente:</b> A cliente <b>${v.cliente}</b> aguarda o produto "${v.produto}".</div>`);
-                }
+                if(v.ent === 'nao-entregue') alertas.push(`<div class="alert-box alert-delivery">🚚 <b>Entrega:</b> ${v.cliente} aguarda "${v.produto}".</div>`);
+                if(v.pag === 'pendente') alertas.push(`<div class="alert-box alert-stock">💸 <b>Cobrança:</b> ${v.cliente} pendente de R$ ${v.valor}.</div>`);
             });
-
-            // 2. Pagamentos Pendentes
-            db.vendas.forEach(v => {
-                if(v.pag === 'pendente') {
-                    alertas.push(`<div class="alert-box alert-stock">💸 <b>Pendência Financeira:</b> Lembrar de cobrar R$ ${v.valor} da cliente <b>${v.cliente}</b>.</div>`);
-                }
-            });
-
-            // 3. Validades Próximas
             const hoje = new Date();
             db.estoque.forEach(e => {
-                const dataV = new Date(e.validade);
-                const diff = Math.ceil((dataV - hoje) / (1000 * 60 * 60 * 24));
-                if(diff <= 30 && e.qtd > 0) {
-                    alertas.push(`<div class="alert-box alert-expiry">⚠️ <b>Atenção Validade:</b> O item "${e.produto}" vence em ${diff} dias.</div>`);
-                }
+                const diff = Math.ceil((new Date(e.validade) - hoje) / (1000 * 60 * 60 * 24));
+                if(diff <= 30 && e.qtd > 0) alertas.push(`<div class="alert-box alert-expiry">⚠️ <b>Validade:</b> "${e.produto}" vence em ${diff} dias.</div>`);
             });
-
-            container.innerHTML = alertas.join('') || '<p style="text-align:center; color:#2ecc71; padding:20px;">✓ Mara, você está em dia com tudo!</p>';
+            container.innerHTML = alertas.join('') || '<p style="text-align:center; color:#2ecc71; padding:20px;">✓ Tudo em dia!</p>';
         }
 
-        // --- RELATÓRIOS ---
+        // GRÁFICOS (AUTO-UPDATE)
         function renderCharts() {
             const ctx1 = document.getElementById('chartProdutos').getContext('2d');
             const ctx2 = document.getElementById('chartClientes').getContext('2d');
             
-            // Dados Produtos
-            const prodMap = {};
-            db.vendas.forEach(v => prodMap[v.produto] = (prodMap[v.produto] || 0) + 1);
-            
-            new Chart(ctx1, {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(prodMap),
-                    datasets: [{ label: 'Vendas', data: Object.values(prodMap), backgroundColor: '#E20074' }]
-                }
-            });
+            if(chartProd) chartProd.destroy();
+            if(chartCli) chartCli.destroy();
 
-            // Dados Clientes
-            const cliMap = {};
-            db.vendas.forEach(v => cliMap[v.cliente] = (cliMap[v.cliente] || 0) + parseFloat(v.valor));
-            
-            new Chart(ctx2, {
-                type: 'pie',
-                data: {
-                    labels: Object.keys(cliMap),
-                    datasets: [{ data: Object.values(cliMap), backgroundColor: ['#FFB7D5', '#E20074', '#3498DB', '#2ECC71', '#F1C40F'] }]
-                }
-            });
+            const pMap = {}; db.vendas.forEach(v => pMap[v.produto] = (pMap[v.produto] || 0) + 1);
+            chartProd = new Chart(ctx1, { type: 'bar', data: { labels: Object.keys(pMap), datasets: [{ label: 'Qtd Vendas', data: Object.values(pMap), backgroundColor: '#E20074' }] } });
+
+            const cMap = {}; db.vendas.forEach(v => cMap[v.cliente] = (cMap[v.cliente] || 0) + parseFloat(v.valor));
+            chartCli = new Chart(ctx2, { type: 'pie', data: { labels: Object.keys(cMap), datasets: [{ data: Object.values(cMap), backgroundColor: ['#FFB7D5', '#E20074', '#3498DB', '#2ECC71'] }] } });
         }
 
-        // --- BACKUP E RESTAURAÇÃO ---
         function exportarDados() {
-            const data = JSON.stringify(db);
-            const blob = new Blob([data], {type: 'application/json'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `backup_mara_${new Date().toLocaleDateString()}.json`;
-            a.click();
+            const blob = new Blob([JSON.stringify(db)], {type: 'application/json'});
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup_mara.json'; a.click();
         }
 
         function importarDados(e) {
-            const file = e.target.files[0];
             const reader = new FileReader();
-            reader.onload = function(ev) {
-                try {
-                    db = JSON.parse(ev.target.result);
-                    save(); init();
-                    alert('Sincronização realizada com sucesso!');
-                } catch(err) { alert('Erro ao ler arquivo.'); }
-            };
-            reader.readAsText(file);
+            reader.onload = (ev) => { db = JSON.parse(ev.target.result); save(); init(); alert('Sincronizado!'); };
+            reader.readAsText(e.target.files[0]);
         }
     </script>
 </body>

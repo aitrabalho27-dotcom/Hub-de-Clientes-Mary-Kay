@@ -94,13 +94,14 @@
 
         .actions-btn { padding: 4px 8px; font-size: 0.7rem; cursor: pointer; border-radius: 4px; border: 1px solid #ddd; background: #fff;}
         
+        .whatsapp-container { display: flex; flex-direction: column; margin-top: 5px; }
         .whatsapp-btn {
             display: inline-flex; align-items: center; gap: 5px;
             background: var(--whatsapp-green); color: white;
-            padding: 4px 10px; border-radius: 50px; text-decoration: none;
-            font-size: 0.75rem; font-weight: 600; margin-top: 5px;
+            padding: 3px 8px; border-radius: 4px; text-decoration: none;
+            font-size: 0.7rem; font-weight: 600; width: max-content;
         }
-        canvas { max-height: 300px; }
+        .phone-display { font-size: 0.75rem; color: #666; font-weight: 600; margin-bottom: 2px; }
     </style>
 </head>
 <body>
@@ -122,7 +123,7 @@
         </header>
 
         <div class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('vendas-tab')">🛍️ Vendas & Entregas</button>
+            <button class="tab-btn active" onclick="switchTab('vendas-tab')">🛍️ Vendas</button>
             <button class="tab-btn" onclick="switchTab('estoque-tab')">📦 Estoque</button>
             <button class="tab-btn" onclick="switchTab('inteligencia-tab')">💡 Inteligência</button>
             <button class="tab-btn" onclick="switchTab('relatorios-tab')">📊 Relatórios</button>
@@ -156,7 +157,7 @@
                 </div>
                 <div class="card">
                     <h3>Histórico</h3>
-                    <input type="text" id="search-vendas" placeholder="🔍 Buscar cliente ou produto..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
+                    <input type="text" id="search-vendas" placeholder="🔍 Buscar..." oninput="renderVendas()" style="margin-bottom:15px; padding:12px;">
                     <div id="lista-vendas"></div>
                 </div>
             </div>
@@ -170,7 +171,7 @@
                         <div class="form-group"><label>Produto</label><input type="text" id="e-produto" required></div>
                         <div class="form-group"><label>Quantidade</label><input type="number" id="e-qtd" required min="1"></div>
                         <div class="form-group"><label>Validade</label><input type="date" id="e-validade" required></div>
-                        <button type="submit" class="btn-mk">Adicionar ao Estoque</button>
+                        <button type="submit" class="btn-mk">Adicionar</button>
                     </form>
                 </div>
                 <div class="card">
@@ -182,25 +183,24 @@
 
         <div id="inteligencia-tab" class="tab-content">
             <div class="card">
-                <h3>Central de Alertas Mara</h3>
+                <h3>Alertas Mara</h3>
                 <div id="container-alertas"></div>
             </div>
         </div>
 
         <div id="relatorios-tab" class="tab-content">
             <div class="grid-2">
-                <div class="card"><h3>Vendas</h3><canvas id="chartProdutos"></canvas></div>
-                <div class="card"><h3>Clientes</h3><canvas id="chartClientes"></canvas></div>
+                <div class="card"><h3>Produtos</h3><canvas id="chartProdutos"></canvas></div>
+                <div class="card"><h3>Faturamento</h3><canvas id="chartClientes"></canvas></div>
             </div>
         </div>
     </div>
 
     <script>
-        // Banco de Dados Estabilizado
-        let db = JSON.parse(localStorage.getItem('mk_db_mara_vWhatsApp') || '{"vendas":[], "estoque":[]}');
+        let db = JSON.parse(localStorage.getItem('mk_db_mara_vFinal_v4') || '{"vendas":[], "estoque":[]}');
         let chartProd = null, chartCli = null;
 
-        function save() { localStorage.setItem('mk_db_mara_vWhatsApp', JSON.stringify(db)); }
+        function save() { localStorage.setItem('mk_db_mara_vFinal_v4', JSON.stringify(db)); }
 
         function login() {
             if(document.getElementById('pass').value === '1409') {
@@ -224,13 +224,13 @@
             if(id === 'inteligencia-tab') renderAlertas();
         }
 
-        // VENDAS
         function addVenda(e) {
             e.preventDefault();
+            const telLimpo = document.getElementById('v-tel').value.replace(/\D/g,'');
             const v = {
                 id: Date.now(),
                 cliente: document.getElementById('v-cliente').value,
-                tel: document.getElementById('v-tel').value.replace(/\D/g,''), // Limpa caracteres extras
+                tel: telLimpo,
                 produto: document.getElementById('v-produto').value,
                 valor: document.getElementById('v-valor').value,
                 data: document.getElementById('v-data').value,
@@ -264,6 +264,12 @@
             }
         }
 
+        function formatarFone(n) {
+            if(n.length === 11) return `(${n.substring(0,2)}) ${n.substring(2,7)}-${n.substring(7)}`;
+            if(n.length === 10) return `(${n.substring(0,2)}) ${n.substring(2,6)}-${n.substring(6)}`;
+            return n;
+        }
+
         function renderVendas() {
             const t = document.getElementById('search-vendas').value.toLowerCase();
             const f = db.vendas.filter(x => x.cliente.toLowerCase().includes(t) || x.produto.toLowerCase().includes(t));
@@ -271,7 +277,12 @@
                 <div class="item-row" style="border-left: 5px solid ${x.ent === 'entregue' ? 'var(--delivery-blue)' : 'var(--danger)'}">
                     <div>
                         <b>${x.cliente}</b><br>
-                        ${x.tel ? `<a href="https://wa.me/55${x.tel}" target="_blank" class="whatsapp-btn">🟢 WhatsApp</a>` : ''}
+                        ${x.tel ? `
+                            <div class="whatsapp-container">
+                                <span class="phone-display">${formatarFone(x.tel)}</span>
+                                <a href="https://wa.me/55${x.tel}" target="_blank" class="whatsapp-btn">🟢 Chamar no Whats</a>
+                            </div>
+                        ` : ''}
                         <div style="margin-top:5px;"><small>${x.produto} — R$ ${x.valor}</small></div>
                     </div>
                     <div class="status-indicators">
@@ -283,7 +294,6 @@
             `).join('');
         }
 
-        // ESTOQUE
         function addEstoque(e) {
             e.preventDefault();
             db.estoque.push({
@@ -314,7 +324,6 @@
             `).join('');
         }
 
-        // ALERTAS
         function renderAlertas() {
             const container = document.getElementById('container-alertas');
             let alertas = [];
@@ -330,7 +339,6 @@
             container.innerHTML = alertas.join('') || '<p style="text-align:center; color:#2ecc71; padding:20px;">✓ Tudo em dia!</p>';
         }
 
-        // GRÁFICOS
         function renderCharts() {
             const ctx1 = document.getElementById('chartProdutos').getContext('2d'), ctx2 = document.getElementById('chartClientes').getContext('2d');
             if(chartProd) chartProd.destroy(); if(chartCli) chartCli.destroy();
